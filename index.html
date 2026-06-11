@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAGO — SMM Стратегія</title>
+<style>
+  :root {
+    --red: #CC2200;
+    --black: #0D0D0D;
+    --deep: #141414;
+    --surface: #1A1A1A;
+    --border: #2A2A2A;
+    --text: #E8E8E8;
+    --muted: #888;
+    --accent: #CC2200;
+    --teal: #00B4A0;
+    --sidebar-w: 220px;
+    --font-head: 'Arial Black', 'Helvetica Neue', sans-serif;
+    --font-body: 'Arial', 'Helvetica', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.65;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 52px;
+    background: var(--deep);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 16px;
+    z-index: 100;
+  }
+  .topbar-logo {
+    font-family: var(--font-head);
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--red);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .topbar-brand {
+    color: var(--muted);
+    font-size: 13px;
+    margin-left: 6px;
+  }
+  .topbar-divider {
+    width: 1px; height: 22px;
+    background: var(--border);
+    margin: 0 8px;
+  }
+  .topbar-date {
+    color: var(--muted);
+    font-size: 12px;
+    margin-left: auto;
+  }
+  .topbar-btn {
+    background: var(--red);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    position: fixed;
+    top: 52px; left: 0; bottom: 0;
+    width: var(--sidebar-w);
+    background: var(--deep);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 16px 0;
+    z-index: 90;
+  }
+  .sidebar-section {
+    padding: 6px 16px 2px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 16px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+    text-decoration: none;
+  }
+  .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  .nav-item.active {
+    color: var(--text);
+    border-left-color: var(--red);
+    background: rgba(204,34,0,0.08);
+  }
+  .nav-icon { font-size: 15px; flex-shrink: 0; }
+
+  /* ── MAIN ── */
+  .main {
+    margin-left: var(--sidebar-w);
+    margin-top: 52px;
+    flex: 1;
+    min-height: calc(100vh - 52px);
+  }
+  .section-page {
+    display: none;
+    padding: 40px 48px;
+    max-width: 960px;
+  }
+  .section-page.active { display: block; }
+
+  /* ── PAGE TITLE ── */
+  .page-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+  .page-title-icon {
+    font-size: 28px;
+  }
+  .page-title h1 {
+    font-family: var(--font-head);
+    font-size: 28px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #fff;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+  }
+  .card-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .card p {
+    color: var(--text);
+    line-height: 1.7;
+  }
+  .card strong {
+    color: #fff;
+  }
+
+  /* ── QA ROWS ── */
+  .qa-row {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 16px 0;
+  }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-q {
+    color: var(--muted);
+    font-size: 13px;
+    padding-right: 24px;
+    line-height: 1.55;
+  }
+  .qa-q .num {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--red);
+    margin-right: 6px;
+    letter-spacing: 0.05em;
+  }
+  .qa-a {
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .qa-a strong { color: #fff; }
+
+  /* ── TAG PILLS ── */
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .pill {
+    background: rgba(204,34,0,0.12);
+    border: 1px solid rgba(204,34,0,0.3);
+    color: #e88;
+    border-radius: 99px;
+    padding: 3px 12px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .pill.teal {
+    background: rgba(0,180,160,0.1);
+    border-color: rgba(0,180,160,0.3);
+    color: var(--teal);
+  }
+  .pill.neutral {
+    background: rgba(255,255,255,0.06);
+    border-color: var(--border);
+    color: var(--muted);
+  }
+
+  /* ── METRIC BLOCKS ── */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 20px;
+  }
+  .metric-value {
+    font-family: var(--font-head);
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--red);
+    line-height: 1.1;
+  }
+  .metric-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    letter-spacing: 0.04em;
+  }
+
+  /* ── HIGHLIGHT QUOTE ── */
+  .quote-block {
+    border-left: 3px solid var(--red);
+    padding: 14px 20px;
+    background: rgba(204,34,0,0.07);
+    border-radius: 0 6px 6px 0;
+    margin: 20px 0;
+    font-size: 14px;
+    font-style: italic;
+    color: #ddd;
+  }
+
+  /* ── TWO-COL ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  /* ── COMPETITOR TABLE ── */
+  table.comp {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 16px 0;
+  }
+  table.comp th {
+    text-align: left;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  table.comp td {
+    padding: 12px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    color: var(--text);
+    vertical-align: top;
+  }
+  table.comp tr:last-child td { border-bottom: none; }
+  table.comp .kago-row td { color: #fff; background: rgba(204,34,0,0.06); }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .badge-red { background: rgba(204,34,0,0.2); color: #e88; }
+  .badge-green { background: rgba(0,200,100,0.15); color: #5d5; }
+  .badge-gray { background: rgba(255,255,255,0.08); color: var(--muted); }
+
+  /* ── PILLAR CARDS ── */
+  .pillars { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; margin: 16px 0; }
+  .pillar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--red);
+    border-radius: 6px;
+    padding: 16px;
+  }
+  .pillar-num { font-size: 11px; color: var(--red); font-weight: 700; margin-bottom: 4px; }
+  .pillar-title { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .pillar-desc { font-size: 12px; color: var(--muted); }
+
+  /* scrollbar */
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <span class="topbar-logo">KAGO</span>
+  <div class="topbar-divider"></div>
+  <span class="topbar-brand">SMM Стратегія · Острава</span>
+  <span class="topbar-date">11.06.2026</span>
+  <button class="topbar-btn" onclick="window.print()">↓ PDF</button>
+</div>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-section">Аналітика</div>
+  <a class="nav-item active" onclick="show('analytics')">
+    <span class="nav-icon">📊</span> Аналітика бренду
+  </a>
+  <a class="nav-item" onclick="show('competitors')">
+    <span class="nav-icon">🔍</span> Конкуренти
+  </a>
+  <a class="nav-item" onclick="show('positioning')">
+    <span class="nav-icon">🎯</span> Позиціонування
+  </a>
+  <a class="nav-item" onclick="show('messaging')">
+    <span class="nav-icon">💬</span> Messaging
+  </a>
+  <div class="sidebar-section">Аудиторія</div>
+  <a class="nav-item" onclick="show('audience')">
+    <span class="nav-icon">👥</span> ЦА та сегменти
+  </a>
+  <a class="nav-item" onclick="show('journey')">
+    <span class="nav-icon">🗺️</span> Customer Journey
+  </a>
+  <div class="sidebar-section">Бренд</div>
+  <a class="nav-item" onclick="show('tov')">
+    <span class="nav-icon">🔊</span> Tone of Voice
+  </a>
+  <a class="nav-item" onclick="show('goals')">
+    <span class="nav-icon">🏁</span> Цілі та KPI
+  </a>
+  <div class="sidebar-section">Контент</div>
+  <a class="nav-item" onclick="show('content')">
+    <span class="nav-icon">📱</span> Контент-стратегія
+  </a>
+  <a class="nav-item" onclick="show('influencer')">
+    <span class="nav-icon">⭐</span> Influencer
+  </a>
+  <div class="sidebar-section">Зростання</div>
+  <a class="nav-item" onclick="show('retention')">
+    <span class="nav-icon">🔄</span> Retention & Referral
+  </a>
+  <a class="nav-item" onclick="show('economics')">
+    <span class="nav-icon">💰</span> Юніт-економіка
+  </a>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- АНАЛІТИКА БРЕНДУ -->
+  <div id="analytics" class="section-page active">
+    <div class="page-title">
+      <span class="page-title-icon">📊</span>
+      <h1>Аналітика бренду</h1>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Аналіз бренду</div>
+      <p><strong>KAGO</strong> позиціонується як преміальний kebab нового покоління в центрі Острави — для тих, хто цінує стиль, швидкість та гастро-досвід. Назва коротка, міжнародна, добре запам'ятовується. Фірмовий код: <strong>вовк + Blaze Red + Deep Void</strong> — агресія та смак одночасно.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Where to Play</div>
+      <p>Вузька ніша між <strong>масовими кебабними</strong> (низька якість, відсутність бренду) та <strong>дорогими ресторанами</strong> (надмірний формат). KAGO пропонує мобільність + комфорт + преміальний досвід без ресторанного стресу.</p>
+      <br>
+      <p><strong>How to Win</strong> — через швидкість (кебаб за 3–4 хв), дизайн-простір (LED, чорний/червоний інтер'єр), авторський соус, Instagram-friendly подачу та дерзкий tone of voice. <strong>Єдиний кебаб в Остраві з реальною SMM-стратегією.</strong></p>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Byron Sharp — Category Entry Points</div>
+      <p>Категорія преміального street food в Остраві має низьку <strong>mental availability</strong> — люди не згадують KAGO в момент голоду автоматично. ~90% потенційних покупців роблять перший вибір після активного пошуку або рекомендації.</p>
+      <div class="quote-block">Завдання стратегії — збільшити CEP через контент, який асоціює бренд з тригерами: «обід з колегами» → KAGO, «вийшли зі Stodolní» → KAGO, «хочу щось смачне і стильне» → KAGO.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Distinctive Assets</div>
+      <p>Бренд вже має чіткий візуальний код: <strong>логотип (вовк + wordmark KaGo)</strong>, кольори (Blaze Red #CC2200 + Deep Void + Turquoise accent), шрифти (Ziren + The Signature). Наступний крок — довести впізнаваність цих активів до рівня, коли аудиторія розпізнає KAGO без логотипу.</p>
+      <div class="pill-row">
+        <span class="pill">Blaze Red</span>
+        <span class="pill">Вовк-логотип</span>
+        <span class="pill teal">Turquoise accent</span>
+        <span class="pill neutral">Ziren шрифт</span>
+        <span class="pill neutral">Брендований крафт-папір</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- КОНКУРЕНТИ -->
+  <div id="competitors" class="section-page">
+    <div class="page-title">
+      <span class="page-title-icon">🔍</span>
+      <h1>Конкуренти</h1>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Конкурентна карта — Острава, кебаб-сегмент</div>
+      <table class="comp">
+        <tr>
+          <th>Заклад</th>
+          <th>Ціна</th>
+          <th>SMM</th>
+          <th>Бренд</th>
+          <th>Слабкість</th>
+        </tr>
+        <tr>
+          <td>Můj Kebab</td>
+          <td>100–130 CZK</td>
+          <td><span class="badge badge-gray">Мовчання</span></td>
+          <td><span class="badge badge-red">Немає</span></td>
+          <td>Безлика мережа, без характеру</td>
+        </tr>
+        <tr>
+          <td>Istanbul Kebab</td>
+          <td>110–150 CZK</td>
+          <td><span class="badge badge-gray">Формальний</span></td>
+          <td><span class="badge badge-gray">Слабкий</span></td>
+          <td>Тільки нічна Stodolní-аудиторія</td>
+        </tr>
+        <tr>
+          <td>Bageterie Boulevard</td>
+          <td>130–170 CZK</td>
+          <td><span class="badge badge-gray">Корпоративний</span></td>
+          <td><span class="badge badge-gray">Є, але нудно</span></td>
+          <td>Не кебаб, конкурує лише за обід</td>
+        </tr>
+        <tr class="kago-row">
+          <td><strong>KAGO ★</strong></td>
+          <td><strong>160–250 CZK</strong></td>
+          <td><span class="badge badge-green">Стратегія</span></td>
+          <td><span class="badge badge-green">Сильний</span></td>
+          <td>—</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-label">Наші переваги</div>
+        <p>Єдиний кебаб-бренд в Остраві з преміальною естетикою та дерзкою комунікацією. <strong>Поле відкрите</strong> — KAGO може стати #1 у Instagram-сегменті з нуля. Конкуренти візуально мертві.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Їхні сильні сторони</div>
+        <p>Můj Kebab: більше локацій, впізнаваність через присутність. Bageterie: налагоджена логістика обіднього трафіку. Istanbul: нічний трафік давно стабілізований.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">USP — поза конкуренцією</div>
+      <div class="quote-block">«Єдиний кебаб в Остраві з брендом, преміальною естетикою та дерзким tone of voice. Конкурувати на якості продукту + на силі бренду одночасно.»</div>
+      <p>Цінова позиція: на 20–40% вище ринку — і це свідомий вибір. Ціна виправдана дизайном, якістю та досвідом.</p>
+    </div>
+  </div>
+
+  <!-- ПОЗИЦІОНУВАННЯ -->
+  <div id="positioning" class="section-page">
+    <div class="page-title">
+      <span class="page-title-icon">🎯</span>
+      <h1>Позиціонування</h1>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Головна місія</div>
+      <div class="quote-block">«Змінити сприйняття street food в Остраві та створити стильний сучасний kebab-заклад, куди не соромно запросити друзів, дівчину чи партнерів.»</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Big Idea</div>
+      <p>Преміальний kebab нового покоління: стильний дизайн, якісні інгредієнти, сучасні технології без класичного фритюру, Instagram-friendly атмосфера та сильний бренд.</p>
+      <div class="pill-row">
+        <span class="pill">Швидкість</span>
+        <span class="pill">Статус</span>
+        <span class="pill teal">Естетика</span>
+        <span class="pill teal">Емоція</span>
+        <span class="pill neutral">Гастро-досвід</span>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-label">Архетип бренду</div>
+        <p><strong>Бунтар + Естет.</strong> KAGO порушує правила категорії (бунтар) і робить це з бездоганним смаком (естет). Не намагається подобатися всім.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Стереотипи, які ламаємо</div>
+        <p>«Кебаб = дешево», «кебаб = для студентів і таксистів», «кебаб = бруднувато».</p>
+        <p style="margin-top:8px;color:var(--muted)">Зламуємо через естетику, tone of voice та якість продукту.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Одна фраза про KAGO</div>
+      <div class="quote-block" style="font-size:17px;font-style:normal;font-weight:700;color:#fff">«Kebab нового покоління в центрі Острави.»</div>
+      <p>Три слова, які точно <strong>не</strong> описують KAGO: <span style="color:var(--red)">Дешевий. Колгоспний. Типовий.</span></p>
+    </div>
+  </div>
+
+  <!-- MESSAGING -->
+  <div id="messaging" class="section-page">
+    <div class="page-title">
+      <span class="page-title-icon">💬</span>
+      <h1>Messaging</h1>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Ключові слогани</div>
+      <div class="qa-row">
+        <div class="qa-q">Основний слоган (CZ)</div>
+        <div class="qa-a"><strong>«Moc hladový na to být milý»</strong></div>
+      </div>
+      <div class="qa-row">
+        <div class="qa-q">Другорядний слоган</div>
+        <div class="qa-a"><strong>«Nesahej na moje jídlo»</strong></div>
+      </div>
+      <div class="qa-row">
+        <div class="qa-q">Емоційний слоган</div>
+        <div class="qa-a"><strong>«Emoční podpora kebab»</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Мова комунікації</div>
+      <p>Чеська — основна. Сленг доречний, але не перегравати. Англійська — для турист-контенту та підписів до Reels. Повідомлення завжди в першій особі бренду, без корпоративного тону.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Відгуки та QR</div>
+      <p>Tone of voice відгуків: <em>«Скажи нам, що думаєш — ми не образимося (ну, майже).»</em> QR-код на столі та упаковці → Google Maps + Instagram. Заборонені шаблонні відповіді типу «Вам щось ще?»</p>
+    </div>
+  </div>
+
+  <!-- ЦА -->
+  <div id="audience" class="section-page">
+    <div class="page-title">
+      <span class="page-title-icon">👥</span>
+      <h1>Цільова аудиторія</h1>
+    </div>
+
+    <div class="metrics">
+      <div class="metric-card">
+        <div class="metric-value">18–40</div>
+        <div class="metric-label">Вік ядра ЦА</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">80%</div>
+        <div class="metric-label">Локальні мешканці</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">200–250</div>
+        <div class="metric-label">Середній чек (CZK)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">40%</div>
+        <div class="metric-label">Гумор у контенті</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Сегмент 1 — Найприбутковіший</div>
+      <p><strong>«Офісний воротничок»:</strong> 28–38 р., офіс у центрі Острави, обідає 3–5 р/тиж поза домом. Середній чек 200–250 CZK. Цінує швидкість + естетику. Активний в Instagram. Первинна cash cow.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Сегмент 2 — Адвокат бренду</div>
+      <p><strong>«Студент/молодь»:</strong> 18–27 р., VŠB або OU, спонтанний вибір, 160–180 CZK. Ділиться в сторіс, приводить друзів. <strong>Головний двигун органічного охоплення.</strong></p>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Сегмент 3 — Ціль для зростання</div>
+      <p>Туристи та гості міста з інших країн. Потенціал: Google Maps + геотеги. Контент англійською/чеською підвищить охоплення цього сегменту.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Бренди, які споживає ЦА</div>
+      <div class="pill-row">
+        <span class="pill neutral">Apple</span>
+        <span class="pill neutral">Nike</span>
+        <span class="pill neutral">Zara</span>
+        <span class="pill neutral">Starbucks</span>
+        <span class="pill neutral">Modern Streetwear</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">KAGO як соціальний маркер</div>
+      <div class="quote-block">«KAGO = маркер міського смаку в Остраві. Хто їсть у KAGO — знає толк у їжі, цінує якість та візуальність.»</div>
+    </div>
+  </div>
+
+  <!-- CUSTOMER JOURNEY -->
+  <div id="journey" class="section-page">
+    <div class="page-title">
+      <span class="page-title-icon">🗺️</span>
+      <h1>Customer Journey</h1>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Шлях гостя до KAGO</div>
+      <div class="qa-row">
+        <div class="qa-q"><span class="num">01</span> Awareness</div>
+        <div class="qa-a">Instagram Reels, тізерна кампанія до відкриття, геотеги, Wolt/Bolt іконка, рекомендація друга. Тригер: «Тут буде щось, чого в Остраві ще не було».</div>
+      </div>
+      <div class="qa-row">
+        <div class="qa-q"><span class="num">02</span> Consideration</div>
+        <div class="qa-a">Google Maps відгуки, Instagram-стрічка, Stories з бекстейджем. Бар'єри: ціна вище ринку + невідомий бренд. Вирішення: соціальний доказ + pre-launch buzz.</div>
+      </div>
+      <div class="qa-row">
+        <div class="qa-q"><span class="num">03</span> Перший візит</div>
+        <div class="qa-a">Wow-ефект від інтер'єру (LED, чорний/червоний), кебаб за 3–4 хв, брендована упаковка. Ціль: «Я не очікував, що в кебабній так смачно».</div>
+      </div>
+      <div class="qa-row">
+        <div class="qa-q"><span class="num">04</span> UGC та сарафан</div>
+        <div class="qa-a">Гість фотографує, ставить геотег, ділиться в сторіс. QR-код → Google Maps + Instagram. Органічне охоплення через молодіжний сегмент.</div>
+      </div>
+      <div class="qa-row">
+        <div class="qa-q"><span class="num">05</span> Retention</div>
+        <div class="qa-a">Програма лояльності, сезонні спешл-позиції кожні 2–3 міс, промо для підписників. LTV-орієнтир: 9 600 CZK за 24 міс.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOV -->
+  <div id="tov" class="section-page">
+    <div class="page-title">
+      <span class="page-title-icon">🔊</span>
+      <h1>Tone of Voice</h1>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Принципи ToV</div>
+      <div class="pill-row">
+        <span class="pill">Confident</span>
+        <span class="pill">Personal</span>
+        <span class="pill">Hungry</span>
+      </div>
+      <p style="margin-top:14px">Зухвалий + особистісний. Мовчазний, але якщо говорить — впевнено і з гумором. Не намагається подобатися всім.</p>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-label">✅ КАЖЕМО</div>
+        <p>Дерзкий гумор, іронія, мем-формат (~40% контенту). Бекстейдж з факапами — але з гумором, не з соплями. Живий персонал, коротка відповідь у коментарях.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">🚫 НІКОЛИ</div>
+        <p>Стокові фото їжі. «Ми раді вас бачити!» Релігія, політика. Контент, що нагадує типовий кебаб. Зверхність, шаблонні фрази.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Бренд як людина</div>
+      <div class="quote-block">«Впевнений, стильний, харизматичний чоловік у street-luxury стилі. Мовчазний, але якщо говорить — впевнено і з гумором.»</div>
+      <p>Музичний настрій: <strong>Modern hip-hop / house / chill urban vibes.</strong></p>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Конкуренти vs KAGO по ToV</div>
+      <div class="qa-row">
+        <div class="qa-q">Můj Kebab</div>
+        <div class="qa-a"><span class="badge badge-gray">Мовчання</span></div>
+      </div>
+      <div class="qa-row">
+        <div class="qa-q">Istanbul Kebab</div>
+        <div class="qa-a"><span class="badge badge-gray">Формальний</span></div>
+      </div>
+      <div class="qa-row">
+        <div class="qa-q">Bageterie Boulevard</div>
+        <div class="qa-a"><span class="badge badge-gray">Дружній-корпоративний</span></div>
+      </div>
+      <div class="qa-row">
+        <div class="qa-q"><strong>KAGO</strong></div>
+        <div class="qa-a"><span class="badge badge-green">Єдиний з реальним характером</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЦІЛІ ТА KPI -->
+  <div id="goals" class="section-page">
+    <div class="page-title">
+      <span class="page-title-icon">🏁</span>
+      <h1>Цілі та KPI</h1>
+    </div>
+
+    <div class="metrics">
+      <div class="metric-card">
+        <div class="metric-value">1 500+</div>
+        <div class="metric-label">Підписники за 6 міс</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">60%+</div>
+        <div class="metric-label">Заповненість в пік (тиж. 1)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">4.8+</div>
+        <div class="metric-label">Google Maps рейтинг</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">100 CZK</div>
+        <div class="metric-label">Макс. CAC</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">6 місяців</div>
+      <p>Впізнаваність бренду в Остраві. 1 500+ підписників Instagram. Черги у перший тиждень після відкриття. 5–10 публікацій від блогерів та гостей у перший місяць.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-label">12 місяців</div>
+      <p>KAGO = top-of-mind серед 18–35 у центрі міста. Підготовка до масштабування (2-га точка або франшизна модель для інших міст Чехії).</p>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Ключові метрики успіху SMM</div>
+      <p>Не лайки. Справжні метрики:</p>
+      <div class="qa-row">
+        <div class="qa-q"><span class="num">01</span></div>
+        <div class="qa-a">Повторні візити (retention rate)</div>
+      </div>
+      <div class="qa-row">
+        <div class="qa-q"><span class="num">02</span></div>
+        <div class="qa-a">Органічний приріст підписників без таргету</div>
+      </div>
+      <div class="qa-row">
+        <div class="qa-q"><span class="num">03</span></div>
+        <div class="qa-a">Кількість UGC-публікацій від гостей</div>
+      </div>
+      <div class="qa-row">
+        <div class="qa-q"><span class="num">04</span></div>
+        <div class="qa-a">Відгуки 4.8+ на Google Maps</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- КОНТЕНТ-СТРАТЕГІЯ -->
+  <div id="content" class="section-page">
+    <div class="page-title">
+      <span class="page-title-icon">📱</span>
+      <h1>Контент-стратегія</h1>
+    </div>
+
+    <div class="card">
+      <div class="card-label">5 Контент-рубрик (Content Pillars)</div>
+      <div class="pillars">
+        <div class="pillar">
+          <div class="pillar-num">01</div>
+          <div class="pillar-title">Продукт</div>
+          <div class="pillar-desc">Фірмовий кебаб, авторський соус, подача, текстури</div>
+        </div>
+        <div class="pillar">
+          <div class="pillar-num">02</div>
+          <div class="pillar-title">Люди KAGO</div>
+          <div class="pillar-desc">Персонал, гості, живий контент</div>
+        </div>
+        <div class="pillar">
+          <div class="pillar-num">03</div>
+          <div class="pillar-title">Luxury & Absurd</div>
+          <div class="pillar-desc">Провокаційний контент, мем-формат</div>
+        </div>
+        <div class="pillar">
+          <div class="pillar-num">04</div>
+          <div class="pillar-title">Місто</div>
+          <div class="pillar-desc">Острава-локації, урбаністика, Stodolní</div>
+        </div>
+        <div class="pillar">
+          <div class="pillar-num">05</div>
+          <div class="pillar-title">Бекстейдж</div>
+          <div class="pillar-desc">Реальна кухня бізнесу, стройка, відкриття</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-label">Час публікацій</div>
+        <p><strong>11:00</strong> — обідні пости (пн–пт)</p>
+        <p style="margin-top:8px"><strong>19:00</strong> — вечірні пости (пт–сб)</p>
+        <p style="margin-top:8px;color:var(--muted)">Піки: 12–14:30 обід, 18–22 вечір вихідних</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Канали</div>
+        <p><strong>Instagram</strong> — основний канал</p>
+        <p style="margin-top:6px"><strong>TikTok</strong> — молодіжне охоплення</p>
+        <p style="margin-top:6px"><strong>Google Maps</strong> — пошуковий трафік</p>
+        <p style="margin-top:6px"><strong>Wolt / Foodora</strong> — 20–25% обороту</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Контент-календар Q1 після відкриття</div>
+      <div class="qa-row">
+        <div class="qa-q">Місяць 1</div>
+        <div class="qa-a">Відкриття — тізер, reveal, перші відгуки, бекстейдж, черги</div>
+      </div>
+      <div class="qa-row">
+        <div class="qa-q">Місяць 2</div>
+        <div class="qa-a">Перше сезонне спешл + окрема контент-кампанія з тізером та reveal</div>
+      </div>
+      <div class="qa-row">
+        <div class="qa-q">Місяць 3</div>
+        <div class="qa-a">Колаборація з локальним брендом + перший мерч-дроп</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Табу контенту</div>
+      <div class="pill-row">
+        <span class="pill">Стокові фото їжі</span>
+        <span class="pill">Політика</span>
+        <span class="pill">Релігія</span>
+        <span class="pill">«Ми раді вас бачити!»</span>
+        <span class="pill">Типовий кебаб-стиль</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFLUENCER -->
+  <div id="influencer" class="section-page">
+    <div class="page-title">
+      <span class="page-title-icon">⭐</span>
+      <h1>Influencer-стратегія</h1>
+    </div>
+
+    <div class="metrics">
+      <div class="metric-card">
+        <div class="metric-value">3–5</div>
+        <div class="metric-label">Акаунтів/місяць</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">5k–30k</div>
+        <div class="metric-label">Охоплення кожного</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">10k CZK</div>
+        <div class="metric-label">Бюджет/місяць (старт)</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Пріоритет — мікро-інфлюенсери</div>
+      <p>Локальні фуд-блогери Острави, урбаністичні та лайфстайл-акаунти. Пріоритет: <strong>мікро-інфлюенсери (5–30k)</strong> з реальним локальним охопленням. Бартер + невелика оплата.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Трекінг ефективності</div>
+      <p>Унікальні промокоди для кожного інфлюенсера (напр. <code style="background:rgba(255,255,255,0.1);padding:2px 6px;border-radius:3px">KAGO_JANA</code>). UTM-лінки в Stories. Результат: кількість замовлень з кодом + приріст підписників.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Крос-маркетинг в Остраві</div>
+      <div class="pill-row">
+        <span class="pill teal">Lokální kavárny</span>
+        <span class="pill teal">Барбершопи</span>
+        <span class="pill teal">Івент-організатори</span>
+        <span class="pill teal">Кейтеринг на заходах</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RETENTION -->
+  <div id="retention" class="section-page">
+    <div class="page-title">
+      <span class="page-title-icon">🔄</span>
+      <h1>Retention &amp; Referral</h1>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Програма лояльності</div>
+      <p>Планується з першого місяця роботи. Лід-магніт на старті: <strong>«Перший кебаб зі знижкою XX% за підписку на Instagram».</strong> Пізніше: міні-бонус при замовленні 200+ CZK.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-label">LTV-орієнтир</div>
+      <div class="metrics" style="margin-top:8px">
+        <div class="metric-card">
+          <div class="metric-value">2×/міс</div>
+          <div class="metric-label">Частота візитів</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">200 CZK</div>
+          <div class="metric-label">Середній чек</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">9 600 CZK</div>
+          <div class="metric-label">LTV за 24 міс</div>
+        </div>
+      </div>
+      <p style="margin-top:12px;color:var(--muted)">Ціль SMM — збільшити частоту повторних візитів.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Pet-friendly та доступність</div>
+      <p>Заклад pet-friendly — важливо для цільової аудиторії молоді центру. Базова адаптація меню (менша порція, м'який соус). Вегетаріанські позиції передбачені.</p>
+    </div>
+  </div>
+
+  <!-- ЮНІТ-ЕКОНОМІКА -->
+  <div id="economics" class="section-page">
+    <div class="page-title">
+      <span class="page-title-icon">💰</span>
+      <h1>Юніт-економіка</h1>
+    </div>
+
+    <div class="metrics">
+      <div class="metric-card">
+        <div class="metric-value">~50%</div>
+        <div class="metric-label">Маржа кебабу</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">~60%</div>
+        <div class="metric-label">Маржа напоїв</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">70%+</div>
+        <div class="metric-label">Маржа соусів</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">30</div>
+        <div class="metric-label">Посадкових місць</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-label">Cash Cows</div>
+        <p>Фірмовий кебаб + напої — основні генератори прибутку. Уpsell через меню-дизайн та візуальні підказки на касі.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Traffic Magnets</div>
+        <p>Базовий кебаб за entry-price — залучає нових гостей, конвертує в повторні візити з вищим чеком.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Операційна динаміка</div>
+      <div class="qa-row">
+        <div class="qa-q">Пікове навантаження</div>
+        <div class="qa-a">Пн–пт 12:00–14:00 (офісний обід), пт–сб 18:00–22:00 (нічна молодь)</div>
+      </div>
+      <div class="qa-row">
+        <div class="qa-q">Доставка</div>
+        <div class="qa-a">Ціль: 20–25% обороту через Wolt/Foodora</div>
+      </div>
+      <div class="qa-row">
+        <div class="qa-q">Бюджет таргету</div>
+        <div class="qa-a">5–7€/Reels. Макс. CAC: 100 CZK</div>
+      </div>
+      <div class="qa-row">
+        <div class="qa-q">Аналітика</div>
+        <div class="qa-a">Google Analytics 4 + UTM-мітки для всіх Instagram-посилань. POS: Syrve.</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.section-page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+</script>
+</body>
+</html>
